@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Pariksha</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+<div class="auth-page">
+  <div class="auth-left">
+    <a href="/" class="logo" style="color:white;margin-bottom:60px;display:block;">Pariksha</a>
+    <h2 class="auth-left-title">Welcome<br>Back! 👋</h2>
+    <p class="auth-left-subtitle">Log in to access your dashboard, continue your exams, and track your performance.</p>
+    <div style="margin-top:50px;display:flex;flex-direction:column;gap:20px;position:relative;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:40px;height:40px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;"><i class="fas fa-bolt"></i></div>
+        <div>
+          <div style="color:white;font-weight:600;font-size:14px;">Instant Results</div>
+          <div style="color:rgba(255,255,255,0.6);font-size:12px;">Get scores immediately after submission</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:40px;height:40px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;"><i class="fas fa-chart-line"></i></div>
+        <div>
+          <div style="color:white;font-weight:600;font-size:14px;">Track Progress</div>
+          <div style="color:rgba(255,255,255,0.6);font-size:12px;">Monitor your performance over time</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="width:40px;height:40px;background:rgba(255,255,255,0.15);border-radius:10px;display:flex;align-items:center;justify-content:center;color:white;font-size:16px;"><i class="fas fa-shield-alt"></i></div>
+        <div>
+          <div style="color:white;font-weight:600;font-size:14px;">Secure & Safe</div>
+          <div style="color:rgba(255,255,255,0.6);font-size:12px;">Your data is always protected</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div style="max-width:400px;width:100%;margin:0 auto;">
+      <div class="auth-title">Sign In</div>
+      <div class="auth-subtitle">Enter your credentials to access your account</div>
+
+      <% if (error) { %>
+        <div class="error-msg">
+          <i class="fas fa-exclamation-circle"></i> <%= error %>
+        </div>
+      <% } %>
+
+      <form method="POST" action="/login">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" name="email" placeholder="you@example.com" required/>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" placeholder="Enter your password" required/>
+        </div>
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+
+      <div style="margin-top:24px;padding:16px;background:var(--blue-pale);border-radius:10px;font-size:13px;color:var(--gray);">
+        <strong style="color:var(--blue);">Admin credentials:</strong><br>
+        Email: admin@pariksha.com | Password: admin123
+      </div>
+
+      <div class="auth-link">
+        Don't have an account? <a href="/register">Create one free</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Pariksha</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">Pariksha</a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/dashboard">Dashboard</a></li>
+    <li><a href="/logout">Logout</a></li>
+  </ul>
+</nav>
+
+<div class="dashboard">
+  <div class="dashboard-header reveal">
+    <div class="dashboard-title">Welcome back, <%= user.userName %>! 👋</div>
+    <div class="dashboard-subtitle">Here's an overview of your exam activity</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <div class="stat-icon blue"><i class="fas fa-book-open"></i></div>
+      <div>
+        <div class="stat-value"><%= exams.length %></div>
+        <div class="stat-label">Available Exams</div>
+      </div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+      <div>
+        <div class="stat-value"><%= attempts.length %></div>
+        <div class="stat-label">Exams Completed</div>
+      </div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-icon yellow"><i class="fas fa-star"></i></div>
+      <div>
+        <div class="stat-value">
+          <% if (attempts.length > 0) { %>
+            <%= Math.round(attempts.reduce((sum, a) => sum + a.percentage, 0) / attempts.length) %>%
+          <% } else { %>
+            N/A
+          <% } %>
+        </div>
+        <div class="stat-label">Average Score</div>
+      </div>
+    </div>
+    <div class="stat-card reveal">
+      <div class="stat-icon red"><i class="fas fa-fire"></i></div>
+      <div>
+        <div class="stat-value"><%= exams.length - attempts.length %></div>
+        <div class="stat-label">Exams Remaining</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <div>
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:20px;color:var(--dark);">
+        <i class="fas fa-book" style="color:var(--blue);margin-right:8px;"></i>Available Exams
+      </h2>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <% exams.forEach(exam => { %>
+        <div class="card reveal">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:12px;">
+            <div class="exam-title" style="font-size:16px;"><%= exam.title %></div>
+            <% if (attemptedExamIds.includes(exam.id)) { %>
+              <span class="badge badge-green"><i class="fas fa-check"></i> Done</span>
+            <% } else { %>
+              <span class="badge badge-blue">Available</span>
+            <% } %>
+          </div>
+          <div class="exam-meta" style="margin-bottom:16px;">
+            <div class="meta-item"><i class="fas fa-clock"></i> <%= exam.duration %> mins</div>
+            <div class="meta-item"><i class="fas fa-star"></i> <%= exam.total_marks %> marks</div>
+          </div>
+          <% if (attemptedExamIds.includes(exam.id)) { %>
+            <button class="btn btn-outline" style="width:100%;justify-content:center;opacity:0.5;cursor:not-allowed;" disabled>
+              <i class="fas fa-lock"></i> Already Attempted
+            </button>
+          <% } else { %>
+            <a href="/exam/<%= exam.id %>" class="btn btn-blue" style="width:100%;justify-content:center;">
+              <i class="fas fa-play"></i> Start Exam
+            </a>
+          <% } %>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <div>
+      <h2 style="font-size:18px;font-weight:700;margin-bottom:20px;color:var(--dark);">
+        <i class="fas fa-history" style="color:var(--blue);margin-right:8px;"></i>Recent Attempts
+      </h2>
+      <% if (attempts.length === 0) { %>
+        <div class="card" style="text-align:center;padding:48px;">
+          <div style="font-size:48px;margin-bottom:16px;">📝</div>
+          <div style="font-size:16px;font-weight:600;color:var(--dark);margin-bottom:8px;">No attempts yet</div>
+          <div style="color:var(--gray);font-size:13px;">Take your first exam to see results here</div>
+        </div>
+      <% } else { %>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <% attempts.forEach(attempt => { %>
+          <div class="card reveal" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:600;font-size:15px;margin-bottom:4px;"><%= attempt.exam_title %></div>
+              <div style="font-size:12px;color:var(--gray);">
+                Score: <%= attempt.score %>/<%= attempt.total_marks %>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:24px;font-weight:800;color:<%= attempt.percentage >= 60 ? 'var(--success)' : 'var(--danger)' %>;">
+                <%= Math.round(attempt.percentage) %>%
+              </div>
+              <a href="/results/<%= attempt.id %>" style="font-size:12px;color:var(--blue);text-decoration:none;font-weight:600;">
+                View Details →
+              </a>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 <span>Pariksha</span>. All rights reserved.
+</footer>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= exam.title %> — Pariksha</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body style="background:var(--light-gray);">
+
+<div class="exam-page">
+
+  <div class="exam-header">
+    <div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">
+        <i class="fas fa-graduation-cap"></i> Pariksha Exam
+      </div>
+      <div class="exam-header-title"><%= exam.title %></div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.7);margin-top:8px;">
+        <i class="fas fa-list"></i> <%= questions.length %> Questions &nbsp;•&nbsp;
+        <i class="fas fa-star"></i> <%= exam.total_marks %> Marks
+      </div>
+    </div>
+    <div class="timer" id="timer">
+      <div class="timer-label">Time Remaining</div>
+      <div class="timer-value" id="timer-display">00:00</div>
+    </div>
+  </div>
+
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px 24px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="font-size:14px;color:var(--gray);">
+      <i class="fas fa-user" style="color:var(--blue);"></i> <%= user.userName %>
+    </div>
+    <div style="display:flex;gap:16px;font-size:13px;color:var(--gray);">
+      <span id="answered-count" style="color:var(--success);font-weight:600;">0 Answered</span>
+      <span><%= questions.length %> Total</span>
+    </div>
+  </div>
+
+  <form method="POST" action="/exam/<%= exam.id %>/submit" id="examForm">
+    <% questions.forEach((q, index) => { %>
+    <div class="question-card reveal" id="qcard-<%= index %>">
+      <div class="question-number">Question <%= index + 1 %> of <%= questions.length %></div>
+      <div class="question-text"><%= q.question %></div>
+      <div class="options">
+        <label class="option-label" id="label-<%= q.id %>-A">
+          <input type="radio" name="q_<%= q.id %>" value="A" onchange="selectOption(this)"/>
+          <div class="option-dot">A</div>
+          <%= q.option_a %>
+        </label>
+        <label class="option-label" id="label-<%= q.id %>-B">
+          <input type="radio" name="q_<%= q.id %>" value="B" onchange="selectOption(this)"/>
+          <div class="option-dot">B</div>
+          <%= q.option_b %>
+        </label>
+        <label class="option-label" id="label-<%= q.id %>-C">
+          <input type="radio" name="q_<%= q.id %>" value="C" onchange="selectOption(this)"/>
+          <div class="option-dot">C</div>
+          <%= q.option_c %>
+        </label>
+        <label class="option-label" id="label-<%= q.id %>-D">
+          <input type="radio" name="q_<%= q.id %>" value="D" onchange="selectOption(this)"/>
+          <div class="option-dot">D</div>
+          <%= q.option_d %>
+        </label>
+      </div>
+    </div>
+    <% }) %>
+
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:24px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+      <div style="font-size:14px;color:var(--gray);">
+        <i class="fas fa-info-circle" style="color:var(--blue);"></i>
+        Make sure to answer all questions before submitting.
+      </div>
+      <button type="button" onclick="confirmSubmit()" class="btn btn-blue" style="padding:14px 36px;font-size:15px;">
+        <i class="fas fa-paper-plane"></i> Submit Exam
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal" id="confirmModal">
+  <div class="modal-content">
+    <div class="modal-title">Submit Exam?</div>
+    <p style="color:var(--gray);font-size:14px;margin-bottom:24px;">
+      You have answered <span id="modal-answered" style="color:var(--blue);font-weight:700;"></span> out of <strong><%= questions.length %></strong> questions. Are you sure you want to submit?
+    </p>
+    <div style="display:flex;gap:12px;">
+      <button onclick="closeModal()" class="btn btn-outline" style="flex:1;justify-content:center;">Cancel</button>
+      <button onclick="document.getElementById('examForm').submit()" class="btn btn-blue" style="flex:1;justify-content:center;">
+        <i class="fas fa-check"></i> Yes, Submit
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TIME UP MODAL -->
+<div class="modal" id="timeUpModal">
+  <div class="modal-content" style="text-align:center;">
+    <div style="font-size:48px;margin-bottom:16px;">⏰</div>
+    <div class="modal-title">Time's Up!</div>
+    <p style="color:var(--gray);font-size:14px;margin-bottom:24px;">
+      Your time has expired. Your exam is being submitted automatically.
+    </p>
+    <div class="btn btn-blue" style="justify-content:center;">Submitting...</div>
+  </div>
+</div>
+
+<script>
+  const duration = <%= exam.duration %> * 60;
+  let timeLeft = duration;
+  let answeredCount = 0;
+
+  const timerDisplay = document.getElementById('timer-display');
+  const timerEl = document.getElementById('timer');
+  const answeredCountEl = document.getElementById('answered-count');
+
+  function updateTimer() {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    timerDisplay.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    if (timeLeft <= 60) {
+      timerEl.classList.add('danger');
+      timerEl.classList.remove('warning');
+    } else if (timeLeft <= 180) {
+      timerEl.classList.add('warning');
+    }
+    if (timeLeft <= 0) {
+      document.getElementById('timeUpModal').classList.add('active');
+      setTimeout(() => document.getElementById('examForm').submit(), 2000);
+      return;
+    }
+    timeLeft--;
+    setTimeout(updateTimer, 1000);
+  }
+
+  updateTimer();
+
+  function selectOption(input) {
+    const name = input.name;
+    document.querySelectorAll(`label[id^="label-"]`).forEach(l => {
+      if (l.querySelector(`input[name="${name}"]`)) {
+        l.classList.remove('selected');
+      }
+    });
+    input.parentElement.classList.add('selected');
+    answeredCount = document.querySelectorAll('input[type="radio"]:checked').length;
+    answeredCountEl.textContent = answeredCount + ' Answered';
+  }
+
+  function confirmSubmit() {
+    document.getElementById('modal-answered').textContent = answeredCount;
+    document.getElementById('confirmModal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('confirmModal').classList.remove('active');
+  }
+</script>
+</body>
+</html>

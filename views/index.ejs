@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pariksha — Online Exam Portal</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="logo">Pariksha</a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="#exams">Exams</a></li>
+    <% if (user.userId) { %>
+      <li><a href="/dashboard">Dashboard</a></li>
+      <% if (user.role === 'admin') { %>
+        <li><a href="/admin">Admin</a></li>
+      <% } %>
+      <li><a href="/logout">Logout</a></li>
+    <% } else { %>
+      <li><a href="/login">Login</a></li>
+      <li><a href="/register" class="nav-btn">Get Started</a></li>
+    <% } %>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <i class="fas fa-graduation-cap"></i>
+      India's Most Trusted Exam Platform
+    </div>
+    <h1 class="hero-title">
+      Test Your Knowledge,<br>
+      <span>Achieve Excellence</span>
+    </h1>
+    <p class="hero-subtitle">
+      Pariksha offers a seamless, secure, and intelligent online examination experience. Take exams, get instant results, and track your progress.
+    </p>
+    <div class="hero-btns">
+      <a href="/register" class="btn btn-primary">
+        <i class="fas fa-rocket"></i> Start Your Journey
+      </a>
+      <a href="#exams" class="btn btn-secondary">
+        <i class="fas fa-book-open"></i> Browse Exams
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-number"><%= totalStudents %>+</div>
+        <div class="hero-stat-label">Students Enrolled</div>
+      </div>
+      <div>
+        <div class="hero-stat-number"><%= exams.length %>+</div>
+        <div class="hero-stat-label">Available Exams</div>
+      </div>
+      <div>
+        <div class="hero-stat-number"><%= totalAttempts %>+</div>
+        <div class="hero-stat-label">Exams Completed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section">
+  <div class="reveal">
+    <span class="section-tag">Why Choose Pariksha</span>
+    <h2 class="section-title">Built for Serious Learners</h2>
+    <p class="section-subtitle">Everything you need for a world-class examination experience, all in one place.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon"><i class="fas fa-clock"></i></div>
+      <div class="feature-title">Smart Timer</div>
+      <div class="feature-desc">Real-time countdown with auto-submit when time runs out. Never miss a deadline again.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+      <div class="feature-title">Instant Results</div>
+      <div class="feature-desc">Get your score, percentage, and detailed answer analysis immediately after submission.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+      <div class="feature-title">Secure Platform</div>
+      <div class="feature-desc">Role-based authentication ensures complete security for both students and administrators.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon"><i class="fas fa-chart-bar"></i></div>
+      <div class="feature-title">Performance Analytics</div>
+      <div class="feature-desc">Track your progress over time with detailed performance insights and score history.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+      <div class="feature-title">Responsive Design</div>
+      <div class="feature-desc">Take exams seamlessly on any device — desktop, tablet, or mobile.</div>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon"><i class="fas fa-users-cog"></i></div>
+      <div class="feature-title">Admin Control</div>
+      <div class="feature-desc">Powerful admin panel to create exams, add questions, and monitor all student results.</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMS -->
+<section class="section" id="exams" style="background: var(--white); border-top: 1px solid var(--border);">
+  <div class="reveal">
+    <span class="section-tag">Available Exams</span>
+    <h2 class="section-title">Start Learning Today</h2>
+    <p class="section-subtitle">Browse our collection of carefully curated exams across various subjects.</p>
+  </div>
+  <div class="exam-grid">
+    <% exams.forEach(exam => { %>
+    <div class="exam-card reveal">
+      <div class="exam-icon">📝</div>
+      <div class="exam-title"><%= exam.title %></div>
+      <div class="exam-desc"><%= exam.description %></div>
+      <div class="exam-meta">
+        <div class="meta-item">
+          <i class="fas fa-clock"></i> <%= exam.duration %> mins
+        </div>
+        <div class="meta-item">
+          <i class="fas fa-star"></i> <%= exam.total_marks %> marks
+        </div>
+      </div>
+      <% if (user.userId) { %>
+        <a href="/exam/<%= exam.id %>" class="btn btn-blue" style="width:100%;justify-content:center;">
+          <i class="fas fa-play"></i> Start Exam
+        </a>
+      <% } else { %>
+        <a href="/login" class="btn btn-outline" style="width:100%;justify-content:center;">
+          <i class="fas fa-lock"></i> Login to Start
+        </a>
+      <% } %>
+    </div>
+    <% }) %>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="background: linear-gradient(135deg, #1e40af, #2563eb); padding: 80px 60px; text-align: center;">
+  <div class="reveal">
+    <h2 style="font-family: 'Playfair Display', serif; font-size: 42px; color: white; margin-bottom: 16px;">
+      Ready to Test Yourself?
+    </h2>
+    <p style="color: rgba(255,255,255,0.7); font-size: 16px; margin-bottom: 36px;">
+      Join thousands of students already using Pariksha to sharpen their skills.
+    </p>
+    <a href="/register" class="btn btn-primary" style="font-size: 15px; padding: 14px 36px;">
+      <i class="fas fa-user-plus"></i> Create Free Account
+    </a>
+  </div>
+</section>
+
+<footer>
+  © 2026 <span>Pariksha</span>. All rights reserved. Built with Node.js & Express.
+</footer>
+
+<script src="/js/main.js"></script>
+</body>
+</html>
